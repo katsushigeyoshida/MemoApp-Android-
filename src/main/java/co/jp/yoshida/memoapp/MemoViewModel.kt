@@ -271,10 +271,11 @@ class MemoViewModel(activity: ComponentActivity): ViewModel() {
     fun calc() {
         val scalc = SCalc()
         var text = memoText.value.text
-        var start = if (0 <= text.indexOf("==", 0))
-                        text.indexOf("==", 0) + 2 else 0
+        var curPos = memoText.value.selection.start
+        var start = if (0 <= text.lastIndexOf("==", curPos))
+                        text.lastIndexOf("==", curPos) + 2 else 0
         var pos = text.indexOf('=', start)
-        while (0 <= pos) {
+        if (0 <= pos) {
             //  数式の抽出
             var express = klib.convertIntoHalfFromFull(text.substring(start, pos))
             //  数式を計算
@@ -282,11 +283,6 @@ class MemoViewModel(activity: ComponentActivity): ViewModel() {
             //  =の後ろに計算むっかを挿入
             text = text.substring(0, pos + 1) + result +
                     if (pos  < text.length)  (" " + text.substring(pos + 1,text.length)) else ""
-            //  次の数式の位置
-            start = pos + 1 + result.length + 1
-            start = if (0 <= text.indexOf("==", start))
-                        text.indexOf("==", start) + 2 else start
-            pos = text.indexOf('=', start)
         }
         memoText.value = memoText.value.copy(text)
     }

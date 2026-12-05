@@ -1,9 +1,7 @@
 package co.jp.yoshida.memoapp
 
 import android.content.Intent
-import android.graphics.Point
 import android.os.Bundle
-import android.view.Display
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -16,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -24,7 +23,6 @@ import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -108,10 +106,10 @@ fun MyMemo(viewModel: MemoViewModel) {
                     offsetX += dragAmount
                     if (1 > viewModel.getSelectCount()) {
                         //  文字選択がない状態でページ切り替え
-                        if (100 < offsetX) {
+                        if (150 < offsetX) {
                             viewModel.nextDisplay()
                             offsetX = 0f
-                        } else if (-100 > offsetX) {
+                        } else if (-150 > offsetX) {
                             viewModel.prevDisplay()
                             offsetX = 0f
                         }
@@ -137,45 +135,90 @@ fun MyMemo(viewModel: MemoViewModel) {
             onValueChange = { memoText = it },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(viewModel.memoFieldHeight().dp)
+                .height((viewModel.memoFieldHeight() - 30).dp)
             ,
             textStyle = TextStyle(fontSize = textFontSize)
         )
         //  操作ボタン
-        Row(
+        Column(
             modifier = Modifier
-                .padding(top = 0.dp)
-                .offset(y = 0.dp)
+                .fillMaxWidth()
+                .offset(y = -5.dp)
         ) {
-            Button(
-                modifier = Modifier.padding(end = 8.dp),
-                onClick = { viewModel.newDisplay() }
+            Row(
+                modifier = Modifier
+                    .padding(top = 0.dp)
+                    .offset(y = 0.dp)
             ) {
-                Text(text = "新規")
+                Button(
+                    modifier = Modifier.height(40.dp).padding(1.dp),
+                    shape = RoundedCornerShape(percent = 40),
+                    onClick = { viewModel.newDisplay() },
+                ) {
+                    Text(text = "新規")
+                }
+                Button(
+                    modifier = Modifier.height(40.dp).padding(1.dp),
+                    shape = RoundedCornerShape(percent = 40),
+                    onClick = { viewModel.nextDisplay() },
+                ) {
+                    Text(text = "次")
+                }
+                Button(
+                    modifier = Modifier.height(40.dp).padding(1.dp),
+                    shape = RoundedCornerShape(percent = 40),
+                    onClick = { viewModel.prevDisplay() },
+                ) {
+                    Text(text = "前")
+                }
+                Button(
+                    modifier = Modifier.height(40.dp).padding(1.dp),
+                    shape = RoundedCornerShape(percent = 40),
+                    onClick = { viewModel.contentListSelect() },
+                ) {
+                    Text(text = "目次")
+                }
+                Button(
+                    modifier = Modifier.height(40.dp).padding(1.dp),
+                    shape = RoundedCornerShape(percent = 40),
+                    onClick = { viewModel.urlOpen() },
+                ) {
+                    Text(text = "開く")
+                }
             }
-            Button(
-                modifier = Modifier.padding(end = 8.dp),
-                onClick = { viewModel.nextDisplay() }
+            Row(
+                modifier = Modifier
+                    .padding(top = 0.dp)
+                    .offset(y = 0.dp)
             ) {
-                Text(text = "次")
-            }
-            Button(
-                modifier = Modifier.padding(end = 8.dp),
-                onClick = { viewModel.prevDisplay() }
-            ) {
-                Text(text = "前")
-            }
-            Button(
-                modifier = Modifier.padding(end = 8.dp),
-                onClick = { viewModel.remove() }
-            ) {
-                Text(text = "削除")
-            }
-            Button(
-                modifier = Modifier.padding(end = 8.dp),
-                onClick = { viewModel.optionMenu() }
-            ) {
-                Text(text = "他")
+                Button(
+                    modifier = Modifier.height(40.dp).padding(1.dp),
+                    shape = RoundedCornerShape(percent = 40),
+                    onClick = { viewModel.insertMenu() },
+                ) {
+                    Text(text = "挿入")
+                }
+                Button(
+                    modifier = Modifier.height(40.dp).padding(1.dp),
+                    shape = RoundedCornerShape(percent = 40),
+                    onClick = { viewModel.calc() },
+                ) {
+                    Text(text = "計算")
+                }
+                Button(
+                    modifier = Modifier.height(40.dp).padding(1.dp),
+                    shape = RoundedCornerShape(percent = 40),
+                    onClick = { viewModel.remove() }
+                ) {
+                    Text(text = "削除")
+                }
+                Button(
+                    modifier = Modifier.height(40.dp).padding(1.dp),
+                    shape = RoundedCornerShape(percent = 40),
+                    onClick = { viewModel.optionMenu() }
+                ) {
+                    Text(text = "他")
+                }
             }
         }
     }
