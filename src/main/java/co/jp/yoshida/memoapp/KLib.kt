@@ -10,10 +10,16 @@ import android.graphics.PointF
 import android.net.Uri
 import android.os.Build
 import android.preference.PreferenceManager
+import android.util.Log
 import android.view.Display
 import android.view.View
 import android.widget.EditText
 import androidx.core.util.Consumer
+import java.io.File
+import java.io.FileNotFoundException
+import java.io.FileWriter
+import java.io.IOException
+import java.nio.charset.Charset
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.chrono.JapaneseDate
@@ -24,6 +30,7 @@ import kotlin.math.atan2
 import kotlin.math.sqrt
 
 class KLib {
+    val TAG = "KLib"
 
     //  ===  システム  ===
 
@@ -113,6 +120,23 @@ class KLib {
     //  === ダイヤログ関数 ===
 
     /**
+     * メッセージ確認ダイヤログ
+     *
+     * c            コンテキスト
+     * title        ダイヤログのタイトル
+     * message      メッセージ
+     */
+    fun messageDialog(c: Context, title: String, message: String) {
+        AlertDialog.Builder(c)
+            .setTitle(title)
+            .setMessage(message)
+            .setPositiveButton( "OK") {
+                    dialog, which ->
+            }
+            .show()
+    }
+
+    /**
      * メッセージをダイヤログ表示し、OKの時に指定の関数にメッセージの内容を渡して処理するを処理する
      * 関数インターフェースの例
      *  var iDelListOperation = new Consumer<String> { s ->
@@ -184,6 +208,7 @@ class KLib {
             .create()
             .show()
     }
+
 
     //  === システム関連 ===
 
@@ -275,6 +300,126 @@ class KLib {
         val dx = (ps.x - pe.x).toDouble()
         val dy = (ps.y - pe.y).toDouble()
         return atan2(dy, dx).toFloat()
+    }
+
+    //  ===  ファイル処理  ===
+
+    //  ファイル読込時のEncode設定
+    val mCharSet = listOf("UTF_8", "SJIS", "EUC-JP")
+    var mFileEncode = 0
+
+    /**
+     * ファイルの存在チェック
+     * path     ファイルパス
+     * return    存在の有無
+     */
+    fun existsFile(path: String): Boolean {
+        val file = File(path)
+        return file.exists()
+    }
+
+    /**
+     * Listテキストデータをファイルに保存
+     * @param path      ファイルパス
+     * @param data      List型のテキストデータ
+     */
+    fun saveTextData(path: String, data: List<String>) {
+        var buffer = ""
+        for (text in data)
+            buffer += text + "\n"
+        if (buffer.isNotEmpty()) {
+            writeFileData(path, buffer)
+        }
+    }
+
+    /**
+     * ファイルのテキストデータをListデータに取り込む
+     * @param path      ファイルパス
+     * @return          Listデータ
+     */
+    fun loadTextData(path: String): List<String> {
+        val fileData = mutableListOf<String>()
+        fileData.clear()
+        if (!existsFile(path)) {
+            return fileData
+        }
+        readTextFile(path, fileData)
+        return fileData
+    }
+
+    /**
+     * テキストファイルを1行単位読み込んでListに格納する
+     * path     ファイルパス
+     * fileText Listファイル(出力)
+     */
+    fun readTextFile(path: String, fileText: MutableList<String>) {
+        //Log.d(TAG, "readTextFile ");
+        try {
+            val file = File(path)
+//            val br = BufferedReader(FileReader(file))
+            val br = file.bufferedReader(Charset.forName(mCharSet[mFileEncode]))
+            var str = br.readLine()
+            //  BOM付きの場合、BOM削除
+            if (str.startsWith("\uFEFF"))
+                str = str.substring(1)
+            while (str != null && 0 <= str.length) {
+//                Log.d(TAG, "readTextFile " + str);
+                fileText.add(str)
+                str = br.readLine()
+            }
+            br.close()
+        } catch (e: FileNotFoundException) {
+            Log.d(TAG, "readTextFile " + e.message)
+        } catch (e: IOException) {
+            Log.d(TAG, "readTextFile " + e.message)
+        } catch (e: Exception) {
+            Log.d(TAG, "readTextFile " + e.message)
+        }
+    }
+
+    /**
+     * テキストデータをファイルから読み込む
+     * path     ファイルパス
+     * return   ファイルテキスト
+      */
+    fun readFileData(path: String) : String {
+        var fileText = ""
+        try {
+            val file = File(path)
+            val br = file.bufferedReader(Charset.forName(mCharSet[mFileEncode]))
+            var str = br.readLine()
+            //  BOM付きの場合、BOM削除
+            if (str.startsWith("\uFEFF"))
+                str = str.substring(1)
+            while (str != null && 0 <= str.length) {
+                fileText += str + "\n"
+                str = br.readLine()
+            }
+            br.close()
+        } catch (e: FileNotFoundException) {
+            Log.d(TAG, "readTextFile " + e.message)
+        } catch (e: IOException) {
+            Log.d(TAG, "readTextFile " + e.message)
+        } catch (e: Exception) {
+            Log.d(TAG, "readTextFile " + e.message)
+        }
+        return  fileText
+    }
+
+    /**
+     * テキストデータをファイルに書き込む
+     * path     ファイルパス
+     * buffer   テキストデータ
+     */
+    fun writeFileData(path: String, buffer: String) {
+        //Log.d(TAG, "writeFileData: "+ path + " " + buffer);
+        try {
+            val fw = FileWriter(path)
+            fw.write(buffer)
+            fw.close()
+        } catch (e: IOException) {
+            Log.d(TAG, "writeFileData " + e.message)
+        }
     }
 
 }

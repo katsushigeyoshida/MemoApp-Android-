@@ -34,10 +34,12 @@ class MemoViewModel(activity: ComponentActivity): ViewModel() {
 
     val fontSizeList = listOf(8.sp, 10.sp, 12.sp, 14.sp, 16.sp, 20.sp, 24.sp, 32.sp, 40.sp)
     val fontSizeListMenu = listOf("8.sp", "10.sp", "12.sp", "14.sp", "16.sp", "20.sp", "24.sp", "32.sp", "40.sp")
-    val optionMenu = listOf("計算", "挿入", "目次", "共有", "検索フィルタ", "最新日付に変更","文字サイズ選択", "URLを開く", "全データ削除")
+    val optionMenu = listOf("計算", "挿入", "目次", "共有", "検索フィルタ", "最新日付に変更","文字サイズ選択",
+        "URLを開く", "全データ削除", "バックアップ", "リストア")
     val insertMenu = listOf("日付(YYYY年MM月DD日)", "日付(YYYY/MM/DD)", "日付(令和YY年MM月DD日)",
                             "曜日(SUN)", "曜日(日)","時間(HH時MM分SS秒)", "時間(HH:MM:SS")
-
+    val mExportFilePath = "/storage/emulated/0/Download/MemoDB.txt"
+    val mDbSeperater = "$$=== MemoApp ====$$"       //  Export時の項目セパレータ文字列
 
     val database: DatabaseHelper = DatabaseHelper(activity)
     val klib = KLib()
@@ -93,9 +95,9 @@ class MemoViewModel(activity: ComponentActivity): ViewModel() {
     }
 
     /**
-     * 現在表示している次のデータ
+     * 現在表示している前のデータ
      */
-    fun nextDisplay() {
+    fun prevDisplay() {
         save()
         var title = memoTitle.value.substring(0, memoTitle.value.indexOf(' '))
         var n = memoTitleList.indexOf(title)
@@ -103,9 +105,9 @@ class MemoViewModel(activity: ComponentActivity): ViewModel() {
     }
 
     /**
-     * 現在表示している前のデータ
+     * 現在表示している次のデータ
      */
-    fun prevDisplay() {
+    fun nextDisplay() {
         save()
         var title = memoTitle.value.substring(0, memoTitle.value.indexOf(' '))
         var n = memoTitleList.indexOf(title)
@@ -262,6 +264,10 @@ class MemoViewModel(activity: ComponentActivity): ViewModel() {
         } else if (s.compareTo(optionMenu[8]) == 0) {
             //  全データ削除
             klib.messageDialog(myActivity,"確認", "すべてのデータを削除します", iRemoveDataAll)
+        } else if (s.compareTo(optionMenu[9]) == 0) {
+            dataBaseExport()
+        } else if (s.compareTo(optionMenu[10]) == 0) {
+            dataBaseImport()
         }
     }
 
@@ -334,12 +340,9 @@ class MemoViewModel(activity: ComponentActivity): ViewModel() {
     fun contentListSelect() {
         val menuList = mutableListOf<String>()
         var n = 0
-        for (memo in memoList) {
-            val bufList = mutableListOf<String>()
-            bufList.add(memo.key)
-            bufList.add(getMemoTitle(memo.value))
-            mContentList.add(bufList)
-            menuList.add((memoList.count() - n++).toString() + "." + getMemoTitle(memo.value))
+        for (title in memoTitleList) {
+            var value = memoList[title]
+            menuList.add((memoList.count() - n++).toString() + "." + getMemoTitle(value.toString()))
         }
         menuList.reverse()
         klib.setMenuDialog(myActivity, "目次(ページタイトル)", menuList, iContentListSelect)
@@ -486,4 +489,68 @@ class MemoViewModel(activity: ComponentActivity): ViewModel() {
         return point
     }
 
+    /**
+     * 全項目をファイルにバックアップ
+     */
+    fun dataBaseExport() {
+        klib.messageDialog(myActivity, "確認", mExportFilePath + " にバックアップファイルを作成します", iDataBaseExport)
+    }
+    var iDataBaseExport = Consumer<String> { s ->
+        if (s == "OK") {
+            var buf = ""
+            for (memo in memoList) {
+                buf += mDbSeperater + "\n"
+                buf += memo.key + "\n"
+                buf += memo.value + "\n"
+            }
+            klib.writeFileData(mExportFilePath, buf)
+        }
+    }
+
+    /**
+     * バックアップファイルのインポート
+     */
+    fun dataBaseImport() {
+        if (!klib.existsFile(mExportFilePath)) {
+            klib.messageDialog(myActivity, "確認", mExportFilePath + " ファイルがありません")
+            return
+        }
+        klib.messageDialog(myActivity, "確認", mExportFilePath + " をインポートします", iDataBaseImport)
+    }
+
+    /**
+     * エクスポートしたファイルの読込
+     */
+    var iDataBaseImport = Consumer<String> { s ->
+        if (s == "OK") {
+            Log.d(TAG, "dataBaseImport "+mExportFilePath)
+            var buf = klib.readFileData(mExportFilePath)
+            var bufList = buf.split('\n')
+            Log.d(TAG, "dataBaseImport "+bufList[0])
+            var title = ""
+            var keyNo = 0;
+            var value = ""
+            for (i in 0 until bufList.size) {
+                if (0 <= bufList[i].indexOf(mDbSeperater)) {
+                    if (!title.isEmpty()) {
+                        if (memoList.containsKey(title)) {
+                            memoList[title] = value
+                        } else {
+                            memoList.put(title, value)
+                        }
+                        Log.d(TAG, "dataBaseImport "+title+"\n"+value.substring(0,  value.indexOf('\n')))
+                    }
+                    keyNo = i + 1
+                    title = ""
+                    value = ""
+                } else if (i == keyNo) {
+                    title = bufList[i]
+                } else {
+                    value += bufList[i] + "\n"
+                }
+            }
+            saveList()
+            loadList()
+        }
+    }
 }

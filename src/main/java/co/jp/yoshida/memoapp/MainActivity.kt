@@ -107,10 +107,10 @@ fun MyMemo(viewModel: MemoViewModel) {
                     if (1 > viewModel.getSelectCount()) {
                         //  文字選択がない状態でページ切り替え
                         if (150 < offsetX) {
-                            viewModel.nextDisplay()
+                            viewModel.prevDisplay()
                             offsetX = 0f
                         } else if (-150 > offsetX) {
-                            viewModel.prevDisplay()
+                            viewModel.nextDisplay()
                             offsetX = 0f
                         }
                     }
@@ -160,16 +160,16 @@ fun MyMemo(viewModel: MemoViewModel) {
                 Button(
                     modifier = Modifier.height(40.dp).padding(1.dp),
                     shape = RoundedCornerShape(percent = 40),
-                    onClick = { viewModel.nextDisplay() },
+                    onClick = { viewModel.prevDisplay() },
                 ) {
-                    Text(text = "次")
+                    Text(text = "前")
                 }
                 Button(
                     modifier = Modifier.height(40.dp).padding(1.dp),
                     shape = RoundedCornerShape(percent = 40),
-                    onClick = { viewModel.prevDisplay() },
+                    onClick = { viewModel.nextDisplay() },
                 ) {
-                    Text(text = "前")
+                    Text(text = "次")
                 }
                 Button(
                     modifier = Modifier.height(40.dp).padding(1.dp),
