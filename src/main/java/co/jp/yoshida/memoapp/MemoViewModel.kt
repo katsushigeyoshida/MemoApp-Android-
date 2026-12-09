@@ -354,6 +354,7 @@ class MemoViewModel(activity: ComponentActivity): ViewModel() {
     var iContentListSelect = Consumer<String> { s ->
         val n = s.substring(0, s.indexOf('.')).toInt()
         if (0 < n) {
+            save()
             setDisplay(memoList.count() - n)
         }
     }
